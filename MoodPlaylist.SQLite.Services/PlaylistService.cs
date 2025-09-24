@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using MoodPlaylistGenerator.Data;
-using MoodPlaylistGenerator.Models;
+using MoodPlaylist.SQLite.Repository.Data;
+using MoodPlaylist.SQLite.Repository.Models;
 
-namespace MoodPlaylistGenerator.Services
+namespace MoodPlaylist.SQLite.Services
 {
     public class PlaylistService
     {
@@ -117,6 +117,17 @@ namespace MoodPlaylistGenerator.Services
                 .Where(sm => sm.Song.UserId == userId)
                 .GroupBy(sm => sm.MoodId)
                 .ToDictionaryAsync(g => g.Key, g => g.Count());
+        }
+
+        public async Task<List<Playlist>> GetPlaylistsByMoodAsync(int userId, int moodId)
+        {
+            return await _context.Playlists
+                .Include(p => p.Mood)
+                .Include(p => p.PlaylistSongs)
+                .ThenInclude(ps => ps.Song)
+                .Where(p => p.UserId == userId && p.MoodId == moodId)
+                .OrderByDescending(p => p.GeneratedAt)
+                .ToListAsync();
         }
     }
 }

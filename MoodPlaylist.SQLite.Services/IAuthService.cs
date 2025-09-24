@@ -1,6 +1,6 @@
-﻿using MoodPlaylistGenerator.Models;
+using MoodPlaylist.SQLite.Repository.Models;
 
-namespace MoodPlaylistGenerator.Services
+namespace MoodPlaylist.SQLite.Services
 {
     public interface IAuthService
     {

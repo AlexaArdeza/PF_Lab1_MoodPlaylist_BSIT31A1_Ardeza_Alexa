@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using MoodPlaylistGenerator.Data;
-using MoodPlaylistGenerator.Models;
-using System.Web;
+using MoodPlaylist.SQLite.Repository.Data;
+using MoodPlaylist.SQLite.Repository.Models;
+using System.Net;
 
-namespace MoodPlaylistGenerator.Services
+namespace MoodPlaylist.SQLite.Services
 {
     public class SongService
     {
@@ -134,8 +134,13 @@ namespace MoodPlaylistGenerator.Services
             
             if (uri.Host.Contains("youtube.com"))
             {
-                var query = System.Web.HttpUtility.ParseQueryString(uri.Query);
-                return query["v"] ?? "";
+                var queryString = uri.Query.TrimStart('?');
+                var queryParams = queryString.Split('&')
+                    .Select(p => p.Split('='))
+                    .Where(p => p.Length == 2)
+                    .ToDictionary(p => p[0], p => WebUtility.UrlDecode(p[1]));
+                
+                return queryParams.ContainsKey("v") ? queryParams["v"] : "";
             }
 
             return "";
